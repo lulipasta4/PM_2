@@ -59,6 +59,9 @@ nav button[aria-selected=true]{background:var(--surface);color:var(--ink);box-sh
 .ev.red{border-left-color:#B8432F}.ev.fin b,.ev.fin .ln{text-decoration:line-through}.ev.fin{opacity:.55}
 .ev .r{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.ev .acts{display:flex;gap:6px}
 .ev .ln{color:var(--muted);font-size:14px;white-space:pre-wrap}.ev .dl{font-size:13px;color:var(--muted);display:inline-flex;gap:6px;align-items:center;margin-top:4px}
+.ev.task-card{display:flex;gap:10px;align-items:flex-start;padding:11px 12px}.ev .statusbox{flex:none;width:30px;min-height:30px;display:flex;align-items:flex-start;justify-content:center;padding-top:2px}.ev .statusbox button{border:0;background:transparent;color:var(--accent);font-size:22px;line-height:1;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}.ev .statusbox small{font-size:9px;line-height:1.2;color:var(--muted);font-weight:700}.ev .taskbody{flex:1;min-width:0}.ev .tasktop{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap}.ev .tasktitle{font-weight:800;overflow-wrap:anywhere}.ev .taskmeta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:5px}.ev .taskdate{display:inline-flex;border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:2px 8px;font-size:13px;font-weight:700}.ev .tasknote{margin-top:5px;color:var(--muted);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}.ev.fin .taskbody{opacity:.58}.ev.fin .tasktitle{text-decoration:line-through}.ev.fin .taskdate{text-decoration:line-through}.ev .taskactions{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}.ev .taskactions .ghost{font-size:12px;padding:3px 9px}
+.editor-sheet{background:var(--surface);width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));max-height:88vh;overflow:auto}.editor-sheet input,.editor-sheet select,.editor-sheet textarea{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 11px}.editor-sheet textarea{min-height:76px;resize:vertical}.editor-sheet .lbl{margin-top:12px}.editor-sheet .acts{margin-top:18px;justify-content:flex-end}
+@media(min-width:600px){.editor-sheet{border-radius:22px}}
 .tag{padding:1px 9px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:12px;color:var(--muted);margin-left:5px}
 .tag.red{color:#B8432F;border-color:#B8432F;font-weight:700}
 .add{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}.add input:not([type]){flex:1 1 150px}
@@ -93,7 +96,7 @@ nav button[aria-selected=true]{background:var(--surface);color:var(--ink);box-sh
  <div class="calhead"><button class="ghost" onclick="calGo(-1)">‹</button><h2 id="calTitle"></h2><button class="ghost" onclick="calToday()">Hôm nay</button><button class="ghost" onclick="calGo(1)">›</button></div>
  <div class="cal" id="cal"></div>
  <div class="legend">
-  <span><i class="t t-jong" style="--c:#6A767B">종</i>종편</span><span><i class="t t-nap" style="--c:#6A767B">납</i>납품</span><span><i class="t t-check" style="--c:#6A767B">체</i>체크</span><span><i class="t" style="--c:#6A767B">3</i>Việc</span><span><i class="t t-nap red" style="--c:#6A767B">납</i>한-베 동일</span>
+  <span><i class="t t-jong" style="--c:#6A767B">종</i>종편</span><span><i class="t t-nap" style="--c:#6A767B">납</i>납품</span><span><i class="t t-check" style="--c:#6A767B">체</i>체크</span><span><i class="t t-nap red" style="--c:#6A767B">납</i>한-베 동일</span>
  </div>
  <div class="detail" id="detail"></div>
 </section>
@@ -116,20 +119,38 @@ nav button[aria-selected=true]{background:var(--surface);color:var(--ink);box-sh
  <div class="acts"><button class="ghost" onclick="shArchive()">Chuyển vào lưu trữ</button><button class="ghost" id="shDel" onclick="shDelete()">Xóa dự án</button><button class="btn" onclick="closeSheet()">Xong</button></div>
 </div></div>
 
+<div class="bg" id="editTaskSheet" hidden onclick="if(event.target===this)closeEditTask()"><div class="editor-sheet" role="dialog" aria-label="Chỉnh sửa task">
+ <h3>Chỉnh sửa task</h3>
+ <div class="lbl">Loại task</div><select id="edKind"><option value="jong">종편</option><option value="check">체크</option><option value="nap">납품</option></select>
+ <div class="lbl">Nội dung task</div><input id="edTitle" placeholder="Nội dung task">
+ <div class="lbl">Ngày</div><input id="edDate" type="date">
+ <div class="lbl">Note</div><textarea id="edNote" placeholder="Ghi chú"></textarea>
+ <div id="edNapFields"><div class="lbl">입고 날짜</div><input id="edRec" type="date"><div class="lbl">한국 일정</div><input id="edKr" type="date"></div>
+ <div class="acts"><button class="ghost" onclick="closeEditTask()">Hủy</button><button class="btn" onclick="saveEditTask()">Lưu thay đổi</button></div>
+</div></div>
+
 <script>
 const KEY="film-multi-v1";
 const PALETTE=["#2F8F5B","#C9702A","#7A5AB0","#3E6FB0","#2A7F89","#B0386A","#7A8B2A","#9A7208","#5B6B7A","#8B5E3C"];
 const ICONS=["🎬","🎞️","🎥","📽️","🎭","🎧","🎨","⭐","🔥","🌿","🌊","🌙","💎","🦊","🐼","🚀"];
 const STAGES=["Dựng","Chỉnh màu","Âm thanh","Đồ họa / VFX","Sửa theo góp ý","Xuất và giao"];
-const MS={jong:"종편",nap:"납품 (마감일)",check:"체크"},TL={jong:"종",nap:"납",check:"체"};
+const MS={jong:"종편",nap:"납품",check:"체크"},TL={jong:"종",nap:"납",check:"체"};
 let S={projects:[{id:"p0",name:"Dự án 1"},{id:"p1",name:"Dự án 2"},{id:"p2",name:"Dự án 3"}],tasks:[],hide:[]};
 try{const r=localStorage.getItem(KEY);
  if(r)S=Object.assign(S,JSON.parse(r));
  else{const o=localStorage.getItem("film-project-v1");if(o){const j=JSON.parse(o);
   S.tasks=(j.tasks||[]).map(t=>({id:t.id,pid:"p0",t:t.t,stage:t.phase,due:t.due||"",note:t.note||"",st:t.st}));
   if(j.title&&j.title!=="Tên phim của bạn")S.projects[0].name=j.title}}}catch(e){}
-S.projects.forEach(p=>{p.ms=(p.ms||[]).map(m=>({...m,k:m.k==="shot"?"nap":m.k,st:m.st==="done"?"done":"todo"}))});
-S.tasks.forEach(t=>{t.st=t.st==="done"?"done":"todo"});
+// Chỉ giữ 3 loại task theo yêu cầu; loại "Việc" cũ được loại bỏ.
+S.tasks=[];
+S.projects.forEach(p=>{p.ms=(p.ms||[]).filter(m=>["jong","nap","check","shot"].includes(m.k)).map(m=>{
+ const k=m.k==="shot"?"nap":m.k;
+ let oldText=String(m.n||"");
+ const parts=oldText.split(" — ");
+ const title=m.title||parts.shift()||MS[k];
+ const note=m.note!==undefined?m.note:parts.join(" — ");
+ return {...m,k,title,n:note,st:m.st==="done"?"done":"todo"};
+})});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -151,39 +172,58 @@ function showTab(t){document.querySelectorAll("nav button").forEach(x=>x.setAttr
  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id===t))}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.t));
 
-/* mục: việc + 종편/납품/체크 */
+/* Danh sách task: chỉ gồm 종편 / 체크 / 납품 */
 function itemsOf(p){
- return[...S.tasks.filter(t=>t.pid===p.id).map(t=>({src:"t",id:t.id,k:"task",d:t.due||"",title:t.t,tag:t.stage||"Việc",note:t.note||"",st:t.st})),
- ...(p.ms||[]).map(m=>({src:"m",id:m.id,k:m.k,d:m.d,title:MS[m.k],tag:"",note:m.n||"",st:m.st,rec:m.rec,kr:m.kr,red:m.k==="nap"&&!!m.kr&&m.kr===m.d&&m.st!=="done"}))]}
+ return (p.ms||[]).map(m=>({src:"m",id:m.id,k:m.k,d:m.d||"",title:m.title||MS[m.k],note:m.n||m.note||"",st:m.st,rec:m.rec||"",kr:m.kr||"",red:m.k==="nap"&&!!m.kr&&m.kr===m.d}));
+}
 const byDone=(a,b)=>dn(a)-dn(b);
 function row(it,pid,ed){const d=dn(it);
- return `<div class="ev${d?" fin":""}${it.red?" red":""}" style="--c:${col(pid)}"><div class="r"><span><b>${esc(it.title)}</b>${it.tag?`<span class="tag">${esc(it.tag)}</span>`:""}<span class="tag">${d?"Xong":"Đợi"}</span>${it.red?`<span class="tag red">한-베 동일</span>`:""}</span>
- <span class="acts"><button class="ghost ok" onclick="tog('${it.src}','${pid}','${it.id}')">${d?"Mở lại":"Xong"}</button><button class="ghost" onclick="del('${it.src}','${pid}','${it.id}')">Xóa</button></span></div>`+
- (it.k==="nap"?`<div class="ln">입고 날짜: ${fmt(it.rec)||"chưa có"} · 한국 일정: ${fmt(it.kr)||"chưa có"}</div>`:"")+
- (it.note?`<div class="ln">${esc(it.note)}</div>`:"")+
- (ed?`<label class="dl">Ngày <input type="date" value="${it.d}" onchange="setDate('${it.src}','${pid}','${it.id}',this.value)"></label>`:"")+`</div>`}
-function find(src,pid,id){return src==="t"?S.tasks.find(x=>x.id===id):S.projects.find(p=>p.id===pid).ms.find(x=>x.id===id)}
-function tog(s,p,i){const x=find(s,p,i);x.st=x.st==="done"?"todo":"done";save();render()}
-function del(s,p,i){if(s==="t")S.tasks=S.tasks.filter(x=>x.id!==i);else{const q=S.projects.find(x=>x.id===p);q.ms=q.ms.filter(x=>x.id!==i)}save();render()}
-function setDate(s,p,i,v){const x=find(s,p,i);if(s==="t")x.due=v;else if(v)x.d=v;save();render()}
+ return `<div class="ev task-card${d?" fin":""}${it.red?" red":""}" style="--c:${col(pid)}">
+ <div class="statusbox"><button type="button" aria-label="${d?"Đánh dấu đang làm":"Đánh dấu hoàn thành"}" title="${d?"Đang làm":"Hoàn thành"}" onclick="tog('${it.id}')">${d?"☑":"☐"}<small>${d?"Done":"Doing"}</small></button></div>
+ <div class="taskbody"><div class="tasktop"><span class="tasktitle"><span class="tag">${esc(MS[it.k]||"")}</span> ${esc(it.title)}</span></div>
+ <div class="taskmeta"><span>날짜</span><span class="taskdate">${fmt(it.d)||"Chưa có ngày"}</span>${it.red?`<span class="tag red">일정 동일</span>`:""}</div>
+ ${it.k==="nap"&&(it.rec||it.kr)?`<div class="ln">입고 날짜: ${fmt(it.rec)||"chưa có"} · 한국 일정: ${fmt(it.kr)||"chưa có"}</div>`:""}
+ ${it.note?`<div class="tasknote">Note: ${esc(it.note)}</div>`:""}
+ <div class="taskactions"><button class="ghost" onclick="editTask('${pid}','${it.id}')">✎ Chỉnh sửa</button><button class="ghost" onclick="del('${pid}','${it.id}')">Xóa</button></div>
+ </div></div>`;
+}
+function find(pid,id){const p=S.projects.find(x=>x.id===pid);return p?.ms?.find(x=>x.id===id)}
+function tog(id){const x=S.projects.flatMap(p=>p.ms||[]).find(m=>m.id===id);if(!x)return;x.st=x.st==="done"?"todo":"done";save();render()}
+function del(pid,id){const q=S.projects.find(x=>x.id===pid);if(!q)return;q.ms=q.ms.filter(x=>x.id!==id);save();render()}
+function setDate(pid,id,v){const x=find(pid,id);if(x){x.d=v;save();render()}}
 
-/* form thêm dùng chung */
+/* Chỉnh sửa nội dung task */
+let editingTask=null;
+function editTask(pid,id){const x=find(pid,id);if(!x)return;editingTask={pid,id};
+ $("edKind").value=x.k;$("edTitle").value=x.title||"";$("edDate").value=x.d||"";$("edNote").value=x.n||x.note||"";$("edRec").value=x.rec||"";$("edKr").value=x.kr||"";
+ toggleNapEditor();$("editTaskSheet").hidden=false;
+}
+function toggleNapEditor(){$("edNapFields").hidden=$("edKind").value!=="nap"}
+$("edKind").addEventListener("change",toggleNapEditor);
+function closeEditTask(){$("editTaskSheet").hidden=true;editingTask=null}
+function saveEditTask(){if(!editingTask)return;const x=find(editingTask.pid,editingTask.id);if(!x)return;
+ const title=$("edTitle").value.trim(),date=$("edDate").value;
+ if(!title){$("edTitle").focus();return}if(!date){$("edDate").focus();return}
+ x.k=$("edKind").value;x.title=title;x.d=date;x.n=$("edNote").value.trim();
+ x.rec=x.k==="nap"?$("edRec").value:"";x.kr=x.k==="nap"?$("edKr").value:"";
+ save();closeEditTask();render();
+}
+/* Form thêm task: chỉ có 3 loại */
 function formHTML(px,wp,wd){
- return `<div class="add"><select id="${px}K" aria-label="Loại" onchange="fk('${px}')"><option value="task">Việc</option><option value="jong">종편</option><option value="nap">납품 (마감일)</option><option value="check">체크</option></select>`+
+ return `<div class="add"><select id="${px}K" aria-label="Loại" onchange="toggleAddNap('${px}')"><option value="jong">종편</option><option value="check">체크</option><option value="nap">납품</option></select>`+
  (wp?`<select id="${px}P" aria-label="Dự án">${act().map(p=>`<option value="${p.id}">${esc(pname(p))}</option>`).join("")}</select>`:"")+
- (wd?`<input type="date" id="${px}D" aria-label="Ngày" onchange="fd('${px}')">`:"")+
- `<select id="${px}S" aria-label="Công đoạn">${STAGES.map(s=>`<option>${s}</option>`).join("")}</select>
- <input id="${px}T" placeholder="Nội dung" aria-label="Nội dung"><input id="${px}N" placeholder="Ghi chú" aria-label="Ghi chú">
+ (wd?`<input type="date" id="${px}D" aria-label="Ngày">`:"")+
+ `<input id="${px}T" placeholder="Nội dung task" aria-label="Nội dung task"><input id="${px}N" placeholder="Note" aria-label="Note">
  <span class="nx" id="${px}X" hidden><label>입고 날짜 <input type="date" id="${px}R"></label><label>한국 일정 <input type="date" id="${px}H"></label></span>
- <button class="btn" onclick="sub('${px}')">Thêm</button></div>`}
-function fk(px){const k=$(px+"K").value;$(px+"S").hidden=k!=="task";$(px+"X").hidden=k!=="nap";fd(px)}
-function fd(px){if($(px+"K").value!=="nap")return;const d=px==="q"?sel:$(px+"D").value;if(d&&!$(px+"H").value)$(px+"H").value=addDays(d,2)}
-function sub(px){const k=$(px+"K").value,tx=$(px+"T").value.trim(),nt=$(px+"N").value.trim(),pid=px==="q"?$("qP").value:curP,d=px==="q"?sel:$(px+"D").value;
- if(!pid)return;
- if(k==="task"){if(!tx){$(px+"T").focus();return}S.tasks.push({id:uid(),pid,t:tx,stage:$(px+"S").value,due:d,note:nt,st:"todo"})}
- else{if(!d){$(px+"D").focus();return}const p=S.projects.find(x=>x.id===pid);
-  p.ms.push({id:uid(),k,d,n:[tx,nt].filter(Boolean).join(" — "),st:"todo",rec:k==="nap"?$(px+"R").value:"",kr:k==="nap"?$(px+"H").value:""})}
- addOpen=false;save();render()}
+ <button class="btn" onclick="sub('${px}')">Thêm</button></div>`;
+}
+function toggleAddNap(px){$(px+"X").hidden=$(px+"K").value!=="nap"}
+function sub(px){const k=$(px+"K").value,title=$(px+"T").value.trim(),note=$(px+"N").value.trim(),pid=px==="q"?$("qP").value:curP,d=px==="q"?sel:$(px+"D").value;
+ if(!pid)return;if(!title){$(px+"T").focus();return}if(!d){if(px!=="q")$(px+"D").focus();return}
+ const p=S.projects.find(x=>x.id===pid);if(!p)return;
+ p.ms.push({id:uid(),k,d,title,n:note,st:"todo",rec:k==="nap"?$(px+"R").value:"",kr:k==="nap"?$(px+"H").value:""});
+ addOpen=false;save();render();
+}
 
 /* dự án */
 function setP(id,k,v){S.projects.find(p=>p.id===id)[k]=v;save();render()}
@@ -208,7 +248,7 @@ function closeSheet(){$("sheet").hidden=true;shP=null;render()}
 function shArchive(){const p=S.projects.find(x=>x.id===shP);if(p)p.st="done";save();closeSheet()}
 function shDelete(){if(!shArmed){shArmed=true;fillSheet();return}
  S.tasks=S.tasks.filter(t=>t.pid!==shP);S.projects=S.projects.filter(p=>p.id!==shP);save();closeSheet()}
-addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sheet").hidden)closeSheet()});
+addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("editTaskSheet").hidden)closeEditTask();else if(!$("sheet").hidden)closeSheet()}});
 let lpT=null,lpF=false,lpX=0,lpY=0;
 document.addEventListener("pointerdown",e=>{const el=e.target.closest("[data-lp]");if(!el)return;lpF=false;lpX=e.clientX;lpY=e.clientY;clearTimeout(lpT);
  lpT=setTimeout(()=>{lpF=true;if(navigator.vibrate)navigator.vibrate(15);openSheet(el.dataset.lp)},550)});
@@ -240,8 +280,8 @@ function renderProj(){
  <label>Trạng thái <select aria-label="Trạng thái dự án" onchange="setP('${p.id}','st',this.value)"><option value="active" selected>Đang làm</option><option value="done">Đã xong, chuyển vào lưu trữ</option></select></label></div>
  <div class="detail" style="margin-top:0"><h3>Thêm vào dự án</h3>${formHTML("pg",false,true)}</div>
  <div class="detail"><h3>Lịch 종편</h3>${jong.map(i=>`<div class="dayh">${fmtW(i.d)} ${cb(i.d)}</div>${row(i,p.id,true)}`).join("")||'<div class="empty">Chưa có lịch 종편.</div>'}</div>
- <div class="detail"><h3>Lịch theo ngày (납품, 체크 và việc)</h3>${days.map(d=>`<div class="grp"><h4>${d?fmtW(d):"Chưa có ngày"} ${cb(d)}</h4>${rest.filter(i=>i.d===d).sort(byDone).map(i=>row(i,p.id,true)).join("")}</div>`).join("")||'<div class="empty">Chưa có mục nào.</div>'}</div>`;
- fk("pg")}
+ <div class="detail"><h3>Lịch theo ngày (납품 và 체크)</h3>${days.map(d=>`<div class="grp"><h4>${d?fmtW(d):"Chưa có ngày"} ${cb(d)}</h4>${rest.filter(i=>i.d===d).sort(byDone).map(i=>row(i,p.id,true)).join("")}</div>`).join("")||'<div class="empty">Chưa có mục nào.</div>'}</div>`;
+}
 function setP2(id,v){S.projects.find(p=>p.id===id).name=v;save();renderPJ();renderCal()}
 
 function renderArch(){const L=S.projects.filter(p=>p.st==="done");
@@ -254,9 +294,9 @@ function calGo(n){cur.setMonth(cur.getMonth()+n);renderCal()}
 function calToday(){const n=new Date();cur=new Date(n.getFullYear(),n.getMonth(),1);sel=ymd(n);renderCal()}
 function calSel(i){sel=i;addOpen=false;renderCal()}
 function toggleAdd(){addOpen=!addOpen;renderCal();if(addOpen){const e=$("qT");if(e)e.focus()}}
-function cellRow(g){const by={jong:[],nap:[],check:[],task:[]};g.its.forEach(i=>by[i.k].push(i));const c=col(g.p.id);
- const t=k=>{const a=by[k];if(!a.length)return"";return `<i class="t t-${k}${a.some(i=>i.red)?" red":""}${a.every(dn)?" fin":""}" style="--c:${c}">${k==="task"?a.length:TL[k]}</i>`};
- return `<div class="pr">${dotH(g.p)}${t("jong")}${t("nap")}${t("check")}${t("task")}</div>`}
+function cellRow(g){const by={jong:[],nap:[],check:[]};g.its.forEach(i=>by[i.k].push(i));const c=col(g.p.id);
+ const t=k=>{const a=by[k];if(!a.length)return"";return `<i class="t t-${k}${a.some(i=>i.red)?" red":""}${a.every(dn)?" fin":""}" style="--c:${c}">${TL[k]}</i>`};
+ return `<div class="pr">${dotH(g.p)}${t("jong")}${t("nap")}${t("check")}</div>`}
 function renderCal(){
  const y=cur.getFullYear(),m=cur.getMonth(),today=ymd(new Date()),off=(new Date(y,m,1).getDay()+6)%7;
  $("calTitle").textContent="Tháng "+(m+1)+" năm "+y;
@@ -269,12 +309,12 @@ function renderCal(){
  $("detail").innerHTML=`<h3>${new Date(sel+"T00:00").toLocaleDateString("vi-VN",{weekday:"long",day:"2-digit",month:"2-digit",year:"numeric"})}</h3>`+
  (g.map(x=>`<div class="grp"><h4>${dotH(x.p)}${esc(pname(x.p))}<button class="ghost" onclick="openProject('${x.p.id}')">Mở dự án ›</button></h4>${x.its.map(i=>row(i,x.p.id,false)).join("")}</div>`).join("")||'<div class="empty">Ngày này chưa có công việc nào.</div>')+
  `<div style="margin-top:8px">`+(addOpen?formHTML("q",true,false)+`<button class="ghost" onclick="toggleAdd()">Hủy</button>`:`<button class="btn" onclick="toggleAdd()">+ Thêm task</button>`)+`</div>`;
- if(addOpen)fk("q")}
+}
 
-Object.assign(window,{tog,del,setDate,fk,fd,sub,setP,setP2,togP,openP,openProject,goCal,addProject,delProj,openSheet,shSet,shRename,closeSheet,shArchive,shDelete,calGo,calToday,calSel,toggleAdd});
+Object.assign(window,{tog,del,sub,toggleAddNap,setP,setP2,togP,openP,openProject,goCal,addProject,delProj,openSheet,shSet,shRename,closeSheet,shArchive,shDelete,calGo,calToday,calSel,toggleAdd,editTask,closeEditTask,saveEditTask});
 function render(){renderPJ();renderCols();renderCal();renderArch()}
 render();
-if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 </script>
 </body>
 </html>
