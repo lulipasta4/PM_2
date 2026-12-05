@@ -127,6 +127,17 @@ body{transition:background-color .4s,color .4s;border-top:6px solid var(--accent
 .rm input[type=time]{font:inherit;font-size:15px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
 .due{background:var(--accent);color:var(--on-accent);border-radius:14px;padding:10px 12px;margin:0 0 12px;font-size:14px}
 .due div{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:2px 0}.due button{border:1px solid currentColor;background:none;color:inherit;border-radius:99px;font:inherit;font-size:12.5px;padding:2px 10px;cursor:pointer}
+.add{gap:6px}.rw{display:flex;gap:6px;flex:1 1 100%;min-width:0;align-items:flex-end}.rw>*{flex:1 1 0;min-width:0}
+.add select,.add .dp,.rm input[type=time]{width:100%;min-width:0;height:38px;font:inherit;font-size:14px;padding:0 8px;border-radius:9px;box-sizing:border-box}
+.hd3>:nth-child(1){flex:1.5}.hd3>:nth-child(3){flex:.95}
+.fl{text-align:left;display:flex;flex-direction:column;gap:2px;font-size:11.5px;font-weight:600;color:var(--muted)}
+.rw>.ri{flex:none;font-size:12.5px;color:var(--muted);align-self:center}.rw>.x{flex:none;width:38px;height:38px;padding:0}
+.rw.bt{justify-content:flex-end}.rw.bt>*{flex:none}
+.rtb{gap:3px}.rtb button{min-width:30px;height:30px;font-size:13px;padding:0 4px}.rtb .cs{width:22px;min-width:22px;height:22px}
+.rte{min-height:48px;padding:7px 10px}
+.tk.edit{padding:8px 8px 8px 9px}.tk.edit .add{margin:0;gap:5px}.tk.edit .rte{min-height:40px;max-height:160px;padding:5px 9px;font-size:15px}
+.tk.edit .rtb button{min-width:28px;height:28px}.tk.edit .rtb .cs{width:20px;min-width:20px;height:20px}
+.tk.edit .add select,.tk.edit .add .dp,.tk.edit .rm input[type=time]{height:34px;font-size:13.5px;padding:0 6px}.tk.edit .rw>.x{width:34px;height:34px}
 </style>
 </head>
 <body>
@@ -260,7 +271,7 @@ function fitNotes(){document.querySelectorAll(".nb").forEach(n=>{const t=n.query
 addEventListener("load",fitNotes);addEventListener("resize",fitNotes);
 
 /* nhắc giờ */
-const rmH=(px,it)=>`<div class="rm"><span>🔔 Nhắc</span>${dp(px+"M",it.rm)}<input type="time" id="${px}MT" value="${it.rmt||""}" aria-label="Giờ nhắc"><button type="button" class="ghost" onclick="dpPut('${px}M','');$('${px}MT').value=''">Bỏ nhắc</button></div>`;
+const rmH=(px,it)=>`<div class="rw rm"><span class="ri">🔔 Nhắc</span>${dp(px+"M",it.rm)}<input type="time" id="${px}MT" value="${it.rmt||""}" aria-label="Giờ nhắc"><button type="button" class="ghost x" aria-label="Bỏ nhắc" onclick="dpPut('${px}M','');$('${px}MT').value=''">✕</button></div>`;
 function rmRead(px,d){const t=$(px+"MT").value;let r=gv(px+"M");if(!t)r="";else if(!r)r=d;if(t&&"Notification"in window&&Notification.permission==="default")Notification.requestPermission();return{rm:r,rmt:t}}
 const plain=h=>new DOMParser().parseFromString(h||"","text/html").body.textContent.trim();
 function notify(x){if(!("Notification"in window)||Notification.permission!=="granted")return;const o={body:plain(x.m.t)||LAB[x.m.k],tag:x.m.id,icon:"/icon-192.png"},ti="🔔 "+LAB[x.m.k]+" · "+pname(x.p);
@@ -300,14 +311,14 @@ document.addEventListener("paste",e=>{if(e.target.closest&&e.target.closest(".rt
 document.addEventListener("input",e=>{const t=e.target;if(t.classList&&t.classList.contains("rte")&&(t.innerHTML==="<br>"))t.innerHTML=""});
 
 /* các trường riêng của 납품 */
-const kOpts=k=>KO.map(x=>`<option value="${x}"${k===x?" selected":""}>${MS[x]}</option>`).join("");
-const nxH=(px,it)=>`<span class="nx" id="${px}X" ${it.k==="nap"?"":"hidden"}><label>Loại <select id="${px}U" onchange="fk('${px}')"><option value="extra"${it.sub==="fb"?"":" selected"}>추가 컷</option><option value="fb"${it.sub==="fb"?" selected":""}>피드백 컷</option></select></label>
- <label id="${px}Lr" ${it.sub==="fb"?"hidden":""}>입고 날짜 ${dp(px+"R",it.rec)}</label><label id="${px}Lf" ${it.sub==="fb"?"":"hidden"}>FB date ${dp(px+"F",it.fb)}</label><label>한국 일정 ${dp(px+"H",it.kr)}</label></span>`;
+const kOpts=k=>KO.map(x=>`<option value="${x}"${k===x?" selected":""}>${LAB[x]}</option>`).join("");
+const nxH=(px,it)=>`<div class="rw nx" id="${px}X" ${it.k==="nap"?"":"hidden"}><label class="fl">Loại<select id="${px}U" onchange="fk('${px}')"><option value="extra"${it.sub==="fb"?"":" selected"}>추가 컷</option><option value="fb"${it.sub==="fb"?" selected":""}>피드백 컷</option></select></label>
+ <label class="fl" id="${px}Lr" ${it.sub==="fb"?"hidden":""}>입고 날짜${dp(px+"R",it.rec)}</label><label class="fl" id="${px}Lf" ${it.sub==="fb"?"":"hidden"}>FB date${dp(px+"F",it.fb)}</label><label class="fl">한국 일정${dp(px+"H",it.kr)}</label></div>`;
 function editHTML(it,pid){
- return `<div class="tk edit" style="--c:${col(pid)}"><div class="tbody"><div class="add" style="margin:0"><select id="eK" aria-label="Loại" onchange="fk('e')">${kOpts(it.k)}</select>${dp("eD",it.d,"fd","e")}
- <select id="eS" aria-label="Trạng thái"><option value="doing"${it.st!=="done"?" selected":""}>Doing</option><option value="done"${it.st==="done"?" selected":""}>Done</option></select>
+ return `<div class="tk edit" style="--c:${col(pid)}"><div class="add"><div class="rw hd3"><select id="eK" aria-label="Loại" onchange="fk('e')">${kOpts(it.k)}</select>${dp("eD",it.d,"fd","e")}
+ <select id="eS" aria-label="Trạng thái"><option value="doing"${it.st!=="done"?" selected":""}>Doing</option><option value="done"${it.st==="done"?" selected":""}>Done</option></select></div>
  ${rt("eT",it.t,"Nội dung")}${nxH("e",it)}${rmH("e",it)}${rt("eN",it.note,"Note")}
- <button class="btn" onclick="saveEdit('${pid}','${it.id}')">Lưu</button><button class="ghost" onclick="edit(null)">Hủy</button></div></div></div>`}
+ <div class="rw bt"><button class="ghost" onclick="edit(null)">Hủy</button><button class="btn" onclick="saveEdit('${pid}','${it.id}')">Lưu</button></div></div></div>`}
 function edit(id){editId=id;render()}
 function saveEdit(pid,id){const d=gv("eD");if(!d){$("eD").focus();return}const m=findM(pid,id);
  Object.assign(m,{k:$("eK").value,d,st:$("eS").value,t:getRich("eT"),n:getRich("eN"),sub:$("eU").value,rec:gv("eR"),fb:gv("eF"),kr:gv("eH")});const R=rmRead("e",d);m.rmf=(m.rm===R.rm&&m.rmt===R.rmt)?m.rmf:false;m.rm=R.rm;m.rmt=R.rmt;editId=null;save();render()}
@@ -316,10 +327,10 @@ function del(pid,id){const q=S.projects.find(x=>x.id===pid);q.ms=q.ms.filter(x=>
 
 /* form thêm dùng chung */
 function formHTML(px,wp,wd){
- return `<div class="add"><select id="${px}K" aria-label="Loại" onchange="fk('${px}')">${kOpts("jong")}</select>`+
+ return `<div class="add"><div class="rw hd3"><select id="${px}K" aria-label="Loại" onchange="fk('${px}')">${kOpts("jong")}</select>`+
  (wp?`<select id="${px}P" aria-label="Dự án">${act().map(p=>`<option value="${p.id}">${esc(pname(p))}</option>`).join("")}</select>`:"")+
- (wd?dp(px+"D","","fd",px):"")+rt(px+"T","","Nội dung")+nxH(px,{k:"jong",sub:"extra"})+rmH(px,{})+rt(px+"N","","Note")+
- `<button class="btn" onclick="sub('${px}')">Thêm</button></div>`}
+ (wd?dp(px+"D","","fd",px):"")+`</div>`+rt(px+"T","","Nội dung")+nxH(px,{k:"jong",sub:"extra"})+rmH(px,{})+rt(px+"N","","Note")+
+ `<div class="rw bt"><button class="btn" onclick="sub('${px}')">Thêm</button></div></div>`}
 function fk(px){const nap=$(px+"K").value==="nap",fb=$(px+"U").value==="fb";$(px+"X").hidden=!nap;$(px+"Lr").hidden=fb;$(px+"Lf").hidden=!fb;fd(px)}
 function fd(px){if($(px+"K").value!=="nap")return;const d=px==="q"?sel:gv(px+"D");if(d&&!gv(px+"H"))dpPut(px+"H",addDays(d,2))}
 function sub(px){const k=$(px+"K").value,pid=px==="q"?$("qP").value:curP,d=px==="q"?sel:gv(px+"D"),nap=k==="nap";
